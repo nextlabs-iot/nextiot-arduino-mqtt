@@ -1,0 +1,35 @@
+{
+  "key": "nextiot-mqtt",
+  "name": "NextIoT MQTT",
+  "version": "0.6.1",
+  "framework": "arduino",
+  "description": "Data and commands over one MQTT connection instead of HTTPS requests, with its own MQTT 3.1.1 client: TLS with the broker's CA, NextIoT receipts before a batch leaves the outbox, optional HTTPS fallback. Needs NextIoT Core (and NextIoT Control for commands).",
+  "platforms": [
+    "esp32",
+    "esp8266",
+    "rp2040-pico-w",
+    "rp2350-pico-2-w",
+    "uno-r4-wifi"
+  ],
+  "dependencies": [
+    {
+      "name": "NextIoT Core",
+      "version": ">=0.6.1",
+      "key": "nextiot-core"
+    }
+  ],
+  "compatibility": {
+    "arduino_esp32": ">=3.0",
+    "arduino_esp8266": ">=3.1",
+    "arduino_pico": ">=6.5",
+    "arduino_renesas_uno": ">=1.6"
+  },
+  "examples": [
+    {
+      "key": "Mqtt",
+      "title": "MQTT",
+      "description": "Data and commands over one MQTT connection instead of HTTPS requests.",
+      "path": "examples/Mqtt"
+    }
+  ]
+}

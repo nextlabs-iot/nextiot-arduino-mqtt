@@ -1,0 +1,36 @@
+{
+  "name": "NextIoT MQTT",
+  "version": "0.6.1",
+  "description": "NextIoT data and commands over one MQTT connection. Needs NextIoT Core.",
+  "keywords": [
+    "iot",
+    "nextiot",
+    "telemetry",
+    "mqtt",
+    "ota",
+    "esp32",
+    "esp8266",
+    "raspberry-pi-pico-w",
+    "arduino-uno-r4"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nextlabs-iot/nextiot-arduino-mqtt.git"
+  },
+  "homepage": "https://github.com/nextlabs-iot/nextiot-arduino-mqtt",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "NextLabs",
+      "maintainer": true
+    }
+  ],
+  "frameworks": "arduino",
+  "platforms": [
+    "espressif32",
+    "espressif8266",
+    "raspberrypi",
+    "renesas-ra"
+  ],
+  "headers": "NextIoTMqtt.h"
+}
