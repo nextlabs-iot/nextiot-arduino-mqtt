@@ -113,7 +113,7 @@ bool NextIoTMqttClient::connect(const char* clientId, const char* user, const ch
   const uint8_t code = buffer_[1];
   if (code != 0) {
     client_->stop();
-    state_ = code <= 5 ? code : BadProtocol;
+    state_ = code <= 5 ? static_cast<int>(code) : static_cast<int>(BadProtocol);
     return false;
   }
   state_ = Connected;

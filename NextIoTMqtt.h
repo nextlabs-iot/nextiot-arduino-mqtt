@@ -12,11 +12,13 @@
 // The broker knows the device by its ID and secret and lets it use only its
 // own topics. A batch leaves the outbox only when NextIoT's receipt for it
 // arrives. MQTT is strict: while the broker is unreachable data waits,
-// unless setHttpFallback(true) lets HTTPS carry data and commands meanwhile.
+// unless setHttpFallback(true) lets HTTPS carry data and commands once it
+// has been out of reach for 30 s.
 // Port 1883 is plain MQTT, for a local network.
 
 #include "NextIoTCore.h"
 #include "NextIoTMqttClient.h"
+#include "NextIoTProtocol.h"
 
 
 class NextIoTMqtt : public NextIoTModule, public NextIoTUplink {
@@ -29,7 +31,8 @@ class NextIoTMqtt : public NextIoTModule, public NextIoTUplink {
 
   void use(const char* host, uint16_t port = 8883, const char* caPem = nullptr,
            const char* topicPrefix = "nextiot/devices");
-  // Opt in to HTTP(S) data and commands while the broker is unreachable.
+  // Opt in to HTTP(S) data and commands while the broker is unreachable
+  // (after 30 s without it, so a quick reconnect costs no HTTPS request).
   void setHttpFallback(bool enabled) { fallback_ = enabled; }
   // 0 connected; -4..-1 network (timeout, lost, failed, disconnected);
   // 1..5 the broker refused (protocol, client id, unavailable, credentials,
@@ -46,6 +49,7 @@ class NextIoTMqtt : public NextIoTModule, public NextIoTUplink {
   void poll() override { client_.loop(); }
   bool connected() override { return client_.connected(); }
   bool fallback() const override { return fallback_; }
+  uint32_t downForMs() const override { return reconnect_.downFor(millis()); }
   size_t room(const char* topic) override;
   bool publish(const char* topic, const String& payload) override;
   void close() override { client_.disconnect(); }
@@ -63,9 +67,8 @@ class NextIoTMqtt : public NextIoTModule, public NextIoTUplink {
   String host_, caPem_, prefix_ = "nextiot/devices";
   uint16_t port_ = 8883;
   bool fallback_ = false;
-  bool attempted_ = false;
   bool configured_ = false;
-  uint32_t lastAttempt_ = 0;
+  NextIoTReconnect reconnect_;
   String error_;
   WiFiClient plain_;
   NextIoTSecureClient secure_;

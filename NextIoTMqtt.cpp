@@ -1,7 +1,6 @@
 #include "NextIoTMqtt.h"
 
 namespace {
-const uint32_t kRetryMs = 5000;
 const size_t kBufferBytes = 4096;  // what NextIoT's broker takes in one message
 const uint16_t kKeepAliveSeconds = 30;
 }  // namespace
@@ -91,10 +90,26 @@ void NextIoTMqtt::keep() {
     }
     return;
   }
-  if (attempted_ && millis() - lastAttempt_ < kRetryMs) return;
-  attempted_ = true;
-  lastAttempt_ = millis();
-  if (connectNow()) client_.loop();
+  if (reconnect_.connectedAt) {
+    // The connection that was open has ended.
+    reconnect_.ended(millis());
+    if (reconnect_.takenOver()) {
+      error_ = String("MQTT keeps closing seconds after connecting: is another device using the ID ") +
+               iot_.deviceId() + "? Next try in " + String(reconnect_.waitMs() / 1000) + " s";
+      iot_.setError(error_);
+      // Once per run of short connections, so the Logs tab is not flooded.
+      if (reconnect_.shortInARow == 3) iot_.log(NextIoTCore::Warn, error_);
+    }
+  }
+  const uint32_t now = millis();
+  if (!reconnect_.due(now)) return;
+  reconnect_.attempted(now);
+  if (connectNow()) {
+    reconnect_.opened(millis());
+    client_.loop();
+  } else {
+    reconnect_.failed(millis());
+  }
 }
 
 
@@ -141,10 +156,14 @@ bool NextIoTMqtt::tryCa(const String& pem) {
   if (!connectNow()) {
     caPem_ = previous;
     nextiotConfigureTls(secure_, caPem_.c_str(), anchors_);
-    attempted_ = false;  // reconnect with the old CA at once
-    lastAttempt_ = 0;
+    // Reconnect with the old CA at once (not a short connection: it was
+    // closed here).
+    reconnect_.connectedAt = 0;
+    reconnect_.downSince = NextIoTReconnect::stamp(millis());
+    reconnect_.lastAttempt = 0;
     return false;
   }
+  reconnect_.opened(millis());
   if (pem.length()) {
     NextIoTSettings::put(NextIoTKeys::kMqttCa, pem);
   } else {
