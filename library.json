@@ -1,6 +1,6 @@
 {
   "name": "NextIoT MQTT",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "NextIoT data and commands over one MQTT connection. Needs NextIoT Core.",
   "keywords": [
     "iot",
